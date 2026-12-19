@@ -19,6 +19,10 @@ interface messageData {
     message: string;
 }
 
+// Visitor input goes into HTML, so it is escaped first.
+const escapeHtml = (value: string) =>
+    value.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
 const sendEmail = async ({ name, email, subject, message }: messageData) => {
     try {
         const emailTemplate = `
@@ -41,10 +45,10 @@ const sendEmail = async ({ name, email, subject, message }: messageData) => {
                     </div>
                     
                     <div class="content">
-                    <p><strong>Name:</strong> ${name}</p>
-                    <p><strong>Email:</strong> ${email}</p>
-                    <p><strong>Subject:</strong> ${subject}</p>
-                    <p><strong>Message:</strong> ${message}</p>
+                    <p><strong>Name:</strong> ${escapeHtml(name)}</p>
+                    <p><strong>Email:</strong> ${escapeHtml(email)}</p>
+                    <p><strong>Subject:</strong> ${escapeHtml(subject)}</p>
+                    <p><strong>Message:</strong> ${escapeHtml(message)}</p>
                     </div>
                     
                     <div class="footer">
@@ -58,6 +62,7 @@ const sendEmail = async ({ name, email, subject, message }: messageData) => {
         await transporter.sendMail({
             from: profileData.contact.email,
             to: profileData.contact.email,
+            replyTo: email,
             subject: `New Contact: ${subject}`,
             html: emailTemplate
         })

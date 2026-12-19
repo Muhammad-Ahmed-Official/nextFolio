@@ -1,173 +1,49 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { FileUser, Github, Linkedin } from "lucide-react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Link from "next/link";
-import BubbleAnimation from "../BubbleAnimation";
-import { OrbitControls } from "@react-three/drei";
-import AnimatedSphere from "../AnimatedSphere";
-import dynamic from "next/dynamic";
+import { ArrowRight, Download, Github, Linkedin } from "lucide-react";
 import { profileData } from "../../../constant";
-
-const DynamicCanvas = dynamic(() => import("@react-three/fiber").then((mod) => mod.Canvas), {
-  ssr: false,
-});
+import Magnet from "../reactbits/Magnet";
+import ParticleSculpture from "../particle-sculpture";
+import { trackEvent } from "@/lib/analytics";
 
 export default function Hero() {
-  const sectionRef = useRef(null);
-  const headingRef1 = useRef(null);
-  const headingRef2 = useRef(null);
-  const paragraphRef = useRef(null);
-  const buttonsRef = useRef(null);
-
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      gsap.registerPlugin(ScrollTrigger);
-
-      gsap.fromTo(
-        sectionRef.current,
-        { opacity: 0, y: 30 },
-        { opacity: 1, y: 0, duration: 1, ease: "power1.out" }
-      );
-      gsap.fromTo(
-        headingRef1.current,
-        { opacity: 0, y: 50 },
-        { opacity: 1, y: 0, duration: 1, ease: "power1.out", delay: 0.3 }
-      );
-      gsap.fromTo(
-        headingRef2.current,
-        { opacity: 0, y: 50 },
-        { opacity: 1, y: 0, duration: 1, ease: "power1.out", delay: 0.5 }
-      );
-      gsap.fromTo(
-        paragraphRef.current,
-        { opacity: 0, y: 50 },
-        { opacity: 1, y: 0, duration: 1, ease: "power1.out", delay: 0.7 }
-      );
-      gsap.fromTo(
-        buttonsRef.current,
-        { opacity: 0, y: 50 },
-        { opacity: 1, y: 0, duration: 1, ease: "power1.out", delay: 0.9 }
-      );
-      gsap.fromTo(
-        sectionRef.current,
-        { backgroundPosition: "0% 0%" },
-        {
-          backgroundPosition: "0% 100%",
-          ease: "none",
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: "top top",
-            end: "bottom top",
-            scrub: true,
-          },
-        }
-      );
-    }
-
-    return () => {
-      ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
-    };
-  }, []);
+  const { subtitle, resume, social_links } = profileData.hero;
 
   return (
-    <section
-      id="hero-section"
-      ref={sectionRef}
-      className="sm:min-h-[500px] relative overflow-hidden pt-20 bg-light-200 dark:bg-dark-200"
-    >
-      <div className="absolute inset-0 -z-10" />
-      <Link
-        href="#about"
-        className="absolute bottom-0 left-1/2 transform -translate-x-1/2 flex flex-col items-center text-gray-700 dark:text-gray-100 animate-bounce cursor-pointer"
-        aria-label="Scroll Down"
-      >
-        <span className="text-sm mb-2">Scroll Down</span>
-        <svg
-          width="24"
-          height="24"
-          viewBox="0 0 24 24"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <path
-            d="M12 5V19M12 19L5 12M12 19L19 12"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      </Link>
-      <div className="container mx-auto px-6 py-10 flex flex-col sm:flex-row items-center justify-between">
-        <div className="sm:w-1/2 text-center sm:text-left mb-12 lg:mb-0 relative z-10">
-          <BubbleAnimation />
-          <h1
-            ref={headingRef1}
-            className="text-4xl md:text-6xl font-bold mb-6 bg-gradient-to-r from-primary-600 to-primary-400 bg-clip-text text-transparent"
-          >
-            {profileData.hero.name}
-          </h1>
-          <h2
-            ref={headingRef2}
-            className="text-2xl md:text-4xl font-bold mb-6 bg-gradient-to-r from-primary-600 to-primary-400 bg-clip-text text-transparent"
-          >
-            {profileData.hero.title}
-          </h2>
-          <p ref={paragraphRef} className="text-xl md:text-2xl text-gray-600 dark:text-gray-300 mb-8">
-            {profileData.hero.subtitle}
-          </p>
-          <div ref={buttonsRef} className="flex gap-4 justify-center lg:justify-start flex-wrap">
-            <Link
-              href="#contact"
-              className="px-8 py-3 bg-primary-700 hover:bg-primary-800 text-white contrast-150 rounded-full transition-colors"
-              aria-label="Get in Touch"
-            >
-              Get in Touch
+    <section id="top" className="wrap grid items-center gap-8 pt-24 pb-10 sm:pt-28 sm:pb-12 lg:grid-cols-[1.5fr_1fr] lg:gap-12">
+      <div className="enter">
+        {/* On laptops the headline is set as three lines of similar length. */}
+        <h1 className="font-display text-4xl leading-[1.08] font-semibold tracking-tight text-balance sm:text-6xl sm:leading-[1.04] lg:text-5xl xl:text-[3.5rem]">
+          <span className="lg:block">Software engineer </span>
+          <span className="lg:block">building <span className="text-accent">AI agents</span> and </span>
+          <span className="lg:block"><span className="whitespace-nowrap">full-stack</span> web apps</span>
+        </h1>
+        <p className="mt-4 max-w-xl text-base text-muted sm:mt-6 sm:text-lg">
+          {subtitle} Two autonomous agents designed and shipped, from document chunking to production backends.
+        </p>
+        <div className="mt-7 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:items-center">
+          <Magnet magnetStrength={6} padding={50} innerClassName="flex flex-col">
+            <Link href="#work" className="btn-solid">
+              View my projects <ArrowRight className="size-4" />
             </Link>
-            <div className="flex gap-4">
-              <Link
-                href={`${profileData.hero.social_links.github}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="GitHub Profile"
-                className="p-3 dark:hover:border-primary-400 border dark:hover:text-primary-400 bg-gray-100 dark:bg-dark-100 rounded-full hover:bg-gray-200 dark:hover:bg-dark-200 transition-colors"
-                title="GitHub Profile"
-              >
-                <Github className="w-6 h-6" />
-              </Link>
-              <Link
-                href={`${profileData.hero.social_links.linkedin}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="LinkedIn Profile"
-                className="p-3 dark:hover:border-primary-400 border dark:hover:text-primary-400 bg-gray-100 dark:bg-dark-100 rounded-full hover:bg-gray-200 dark:hover:bg-dark-200 transition-colors"
-                title="LinkedIn Profile"
-              >
-                <Linkedin className="w-6 h-6" />
-              </Link>
-              <Link
-                href={`${profileData.hero.resume}`}
-                aria-label="See Resume"
-                target="_blank"
-                className="p-3 dark:hover:border-primary-400 border dark:hover:text-primary-400 bg-gray-100 dark:bg-dark-100 rounded-full hover:bg-gray-200 dark:hover:bg-dark-200 transition-colors"
-                title="See Resume"
-              >
-                <FileUser className="w-6 h-6" />
-              </Link>
-            </div>
+          </Magnet>
+          <a href={resume} download className="btn-line" onClick={() => trackEvent("Resume", "Download")}>
+            <Download className="size-4" /> Download CV
+          </a>
+          <div className="flex justify-center gap-3 sm:ml-2 sm:border-l sm:border-line sm:pl-5">
+            <a href={social_links.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub profile" title="GitHub" className="btn-line w-12 !px-0">
+              <Github className="size-5" />
+            </a>
+            <a href={social_links.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile" title="LinkedIn" className="btn-line w-12 !px-0">
+              <Linkedin className="size-5" />
+            </a>
           </div>
         </div>
-        <div className="hidden sm:block sm:w-1/2 h-[400px]">
-          <DynamicCanvas camera={{ position: [0, 0, 5] }}>
-            <ambientLight intensity={0.5} />
-            <directionalLight position={[10, 10, 5]} intensity={1} />
-            <AnimatedSphere />
-            <OrbitControls enableZoom={false} autoRotate />
-          </DynamicCanvas>
-        </div>
+      </div>
+
+      <div className="enter mx-auto w-full max-w-64 sm:max-w-md lg:mr-0" style={{ animationDelay: "150ms" }}>
+        <ParticleSculpture />
       </div>
     </section>
   );

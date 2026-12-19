@@ -10,13 +10,11 @@ export interface IHero {
 }
 
 export interface IExpertiseSection {
-    icon: string;
     title: string;
     skills: string[];
 }
 
 export interface IAbout {
-    _id?: mongoose.Types.ObjectId;
     description: string;
     expertise: IExpertiseSection[];
 }
@@ -25,25 +23,34 @@ export interface IExperience {
     title: string;
     company: string;
     period: string;
-    description: string;
-    skills: string[];
+    highlights: { metric: string; text: string }[];
+}
+
+export interface IEducation {
+    title: string;
+    school: string;
+    period: string;
 }
 
 export interface IProject {
+    id: "counsel" | "cadence" | "invoice" | "droply";
     title: string;
+    kind: string;
     description: string;
-    images: string[];
+    points: string[];
     technologies: string[];
+    image?: string;
     links: {
-        live: string;
-        github: string;
+        live?: string;
+        github?: string;
     };
 }
 
-export interface IService {
+export interface IArchiveProject {
     title: string;
-    description: string;
-    icon: string;
+    stack: string;
+    live: string;
+    github: string;
 }
 
 export interface ICertificate {
@@ -64,8 +71,9 @@ export interface IProfile {
     hero: IHero;
     about: IAbout;
     experiences: IExperience[];
+    education: IEducation[];
     projects: IProject[];
-    services: IService[];
+    archive: IArchiveProject[];
     certificates: ICertificate[];
     contact: IContact;
     year: Number;

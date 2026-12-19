@@ -1,102 +1,62 @@
-'use client';
+"use client";
 
-import { useState, useEffect } from 'react';
-import { useTheme } from 'next-themes';
-import Link from 'next/link';
-import { Menu, X, Sun, Moon } from 'lucide-react';
-import Image from 'next/image';
+import { useEffect, useState } from "react";
+import { useTheme } from "next-themes";
+import Link from "next/link";
+import { Menu, Moon, Sun, X } from "lucide-react";
 
-const Header = () => {
+const navigation = [
+  { name: "Projects", href: "#work" },
+  { name: "Experience", href: "#experience" },
+  { name: "Skills", href: "#skills" },
+  { name: "Contact", href: "#contact" },
+];
+
+const iconButton = "grid size-11 cursor-pointer place-items-center rounded-xl border border-line hover:border-ink";
+
+export default function Header() {
   const [isOpen, setIsOpen] = useState(false);
-  const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
+  const { resolvedTheme, setTheme } = useTheme();
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  useEffect(() => setMounted(true), []);
 
-  const toggleMenu = () => setIsOpen(!isOpen);
-
-  const navigation = [
-    { name: 'Home', href: '/' },
-    { name: 'About', href: '#about' },
-    { name: 'Projects', href: '#projects' },
-    { name: 'Services', href: '#services' },
-    { name: 'Contact', href: '#contact' },
-  ];
+  const links = navigation.map((item) => (
+    <Link key={item.name} href={item.href} className="link" onClick={() => setIsOpen(false)}>
+      {item.name}
+    </Link>
+  ));
 
   return (
-    <header className="fixed w-full bg-white/80 dark:bg-dark-100/80 backdrop-blur-sm z-50">
-      <nav className="container mx-auto px-6 py-4">
-        <div className="flex items-center justify-between">
-          <Link href="/" className="text-2xl font-bold text-primary-600 dark:text-primary-400">
-            <Image src='/favicon.svg' alt='logo' width={70} height={70} />
-          </Link>
-
-          <div className="hidden sm:flex items-center space-x-4 md:space-x-8">
-            {navigation.map((item) => (
-              <Link
-                key={item.name}
-                href={item.href}
-                className="relative text-gray-700 dark:text-gray-200 hover:text-primary-600 dark:hover:text-primary-400 transition-colors cursor-pointer after:content-[''] after:absolute after:w-full after:h-[2px] after:bg-[#0087ca] after:bottom-0 after:left-0 after:scale-x-0 after:transition-transform after:duration-300 after:ease-out hover:after:scale-x-100"
-              >
-                {item.name}
-              </Link>
-            ))}
-
-            <button
-              onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-              className="p-2 rounded-lg bg-gray-100 dark:bg-dark-200 cursor-pointer hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
-              aria-label="Theme Changer"
-            >
-              {mounted ? (
-                theme === 'dark' ? (
-                  <Sun size={20} className="dark:scale-100" />
-                ) : (
-                  <Moon size={20} className="dark:scale-0" />
-                )
-              ) : null}
-            </button>
-          </div>
-
-          <div className="sm:hidden flex items-center">
-            <button
-              onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-              className="p-2 mr-2 rounded-lg bg-gray-100 dark:bg-dark-200"
-              aria-label="Theme Changer"
-            >
-              {mounted ? (
-                theme === 'dark' ? (
-                  <Sun size={20} />
-                ) : (
-                  <Moon size={20} />
-                )
-              ) : null}
-            </button>
-            <button onClick={toggleMenu} className="text-gray-700 dark:text-gray-200" aria-label='Hamburger'>
-              {isOpen ? <X size={24} /> : <Menu size={24} />}
-            </button>
-          </div>
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-line bg-bg/85 backdrop-blur">
+      <nav className="wrap flex h-16 items-center justify-between gap-4">
+        <Link href="#top" className="flex min-h-11 items-center gap-3 font-display text-lg font-semibold">
+          {/* The logo file is solid black, so it is painted as a mask to follow the theme. */}
+          <span aria-hidden="true" className="size-8 bg-ink [mask:url(/favicon.svg)_center/contain_no-repeat]" />
+          Muhammad Ahmed
+        </Link>
+        <div className="flex items-center gap-3">
+          <div className="hidden items-center gap-7 pr-4 md:flex">{links}</div>
+          <button
+            type="button"
+            className={iconButton}
+            onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
+            aria-label="Switch between light and dark"
+          >
+            {mounted && (resolvedTheme === "dark" ? <Sun className="size-5" /> : <Moon className="size-5" />)}
+          </button>
+          <button
+            type="button"
+            className={`${iconButton} md:hidden`}
+            onClick={() => setIsOpen(!isOpen)}
+            aria-label="Menu"
+            aria-expanded={isOpen}
+          >
+            {isOpen ? <X className="size-5" /> : <Menu className="size-5" />}
+          </button>
         </div>
-        {isOpen && (
-          <div className="sm:hidden mt-4">
-            {navigation.map((item) => (
-              <Link
-                key={item.name}
-                href={item.href}
-                className="block py-2 text-gray-700 dark:text-gray-200 hover:text-primary-600 dark:hover:text-primary-400 cursor-pointer 
-                   relative after:content-[''] after:absolute after:w-full after:h-[2px] after:bg-[#0087ca] after:bottom-0 after:left-0 after:scale-x-0 
-                   after:transition-transform after:duration-300 after:ease-out hover:after:scale-x-100 focus:after:scale-x-100 active:after:scale-x-100"
-                onClick={toggleMenu}
-              >
-                {item.name}
-              </Link>
-            ))}
-          </div>
-        )}
       </nav>
+      {isOpen && <div className="wrap flex flex-col pb-4 md:hidden">{links}</div>}
     </header>
   );
-};
-
-export default Header;
+}

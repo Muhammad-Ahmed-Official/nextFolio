@@ -1,205 +1,118 @@
 import { IProfile } from "./types";
 
+const github = "https://github.com/Muhammad-Ahmed-Official";
+
 export const profileData: IProfile = {
     hero: {
         name: "Muhammad Ahmed",
-        title: "Full Stack Developer",
-        subtitle: "Building scalable web applications with modern technologies",
-        resume: "https://drive.google.com/file/d/1n03CorFzW5BD-46G7R47EPCd-EGNO79I/view",
+        title: "Software Engineer",
+        subtitle: "I build production AI systems and scalable web applications across the full stack.",
+        resume: "/Muhammad-Ahmed-Resume.pdf",
         social_links: {
-            github: "https://github.com/Muhammad-Ahmed-Official",
+            github,
             linkedin: "https://www.linkedin.com/in/muhammad-ahmed-88b843202",
         },
     },
     about: {
-        description: "Full-Stack Developer expertise in building scalable web applications using modern frontend and backend technologies. Focused on clean architecture, performance optimization, and delivering reliable, user-centric solutions.",
+        description: "I have designed and shipped two autonomous AI agents, a legal case assistant and a sales outreach agent, with LangGraph state machines, multi-provider LLM orchestration and FastAPI and Next.js backends.",
         expertise: [
-            {
-                icon: "Palette",
-                title: "Frontend Development",
-                skills: ["Javascript", "React.js", "Next.js", "TypeScript", "Shadcn", "TailwindCSS", "Bootstrap", "Ant Design", "Material UI"],
-            },
-            {
-                icon: "Server",
-                title: "Backend Development",
-                skills: ["Nest.js", "GraphQL", "Prisma ORM", "Node.js", "Express.js", "MongoDB", "PostgreSQL", "Firebase", "Redis", "BullMQ", "Cloudinary", "ImageKit"],
-            },
-            {
-                icon: "Code2",
-                title: "Cloud & DevOps",
-                skills: ["Git", "GitHub", "Vercel", "Render", "Netlify", "Firebase"],
-            },
+            { title: "Languages", skills: ["TypeScript", "JavaScript (ES6+)", "Python", "SQL", "HTML5", "CSS3"] },
+            { title: "AI and LLM engineering", skills: ["LangGraph", "LangChain", "RAG (pgvector, FAISS)", "Multi-agent systems", "LLM orchestration", "Prompt engineering", "LangSmith", "Embeddings", "NLP", "Conversational AI"] },
+            { title: "Frontend", skills: ["React", "Next.js (SSR/SSG)", "Tailwind CSS", "Redux Toolkit", "TanStack Query", "Responsive design", "PWA", "Figma to code"] },
+            { title: "Backend and services", skills: ["Node.js", "Express", "NestJS", "FastAPI", "REST", "GraphQL", "Event-driven architecture", "BullMQ", "Cron jobs", "Webhooks"] },
+            { title: "Data and infrastructure", skills: ["PostgreSQL", "MongoDB", "Supabase", "Prisma", "Redis", "Docker"] },
+            { title: "Auth and security", skills: ["Better Auth", "JWT", "OAuth2"] },
+            { title: "Automation and integration", skills: ["n8n", "MCP", "Workflow automation", "CRM integration", "Deepgram", "Retell AI", "WebRTC", "Socket.IO"] },
         ],
     },
     experiences: [
         {
-            title: "Web & App Development Trainer",
-            company: "SMIT, Karachi",
-            period: "Feb 2025 - Present",
-            description: "Conducted training sessions, mentored students, and developed course content.",
-            skills: ["Teaching", "Mentorship", "Curriculum Development"],
-        },
-        {
             title: "Full Stack Developer",
-            company: "FoxMindTech",
-            period: "Dec 2024 - Feb 2025",
-            description: "Designed and developed full-stack applications using MERN stack.",
-            skills: ["MERN", "API Integration", "Frontend Development", "Backend Development", "Cloud Deployment"],
+            company: "LA Consulting Corp, Karachi",
+            period: "Oct 2025 to present",
+            highlights: [
+                { metric: "40%", text: "Faster average feature delivery across 4+ production web apps built on REST APIs with Gemini and Grok endpoints, using AI-assisted development with Claude Code." },
+                { metric: "60%", text: "Smaller frontend bug backlog after refactoring legacy components, writing integration tests and using Claude for debugging and profiling." },
+                { metric: "15+", text: "Screens shipped pixel-perfect by connecting Figma to the codebase over MCP, cutting design handoff from days to hours." },
+            ],
         },
         {
-            title: "Frontend Intern",
-            company: "UxBolt",
-            period: "Sep 2024 - Nov 2024",
-            description: "Worked on UI development and optimized frontend performance.",
-            skills: ["React.js", "Next.js", "TailwindCSS", "Ant Design"],
+            title: "Frontend Developer",
+            company: "AFA Innovations, Karachi",
+            period: "Feb 2025 to Aug 2025",
+            highlights: [
+                { metric: "35%", text: "Faster page loads from a library of reusable React components with code splitting and lazy loading, consistent in Chrome, Safari and Firefox." },
+                { metric: "8+", text: "REST endpoints integrated for dynamic email templates, campaign management and real-time analytics." },
+                { metric: "Live", text: "Campaign analytics dashboard shipped with backend and design teams: open rates, click-throughs and conversion funnels." },
+            ],
         },
     ],
-    // *************
+    education: [
+        { title: "Bachelor's in Computer Science", school: "University of Karachi (UBIT)", period: "Jan 2024 to present" },
+        { title: "Intermediate in Pre-Engineering", school: "Govt. Adamjee College, Karachi", period: "Jun 2021 to Jun 2023" },
+    ],
     projects: [
         {
+            id: "counsel",
+            title: "Counsel",
+            kind: "AI legal case assistant",
+            description: "Answers a legal question from your case documents, official statute law or both, and cites the excerpt behind every claim.",
+            points: [
+                "Agentic RAG on a LangGraph StateGraph replaces 2 manual searches with 1 source-cited answer.",
+                "Uploaded contracts are chunked into pgvector, so plain-language questions surface governing clauses in under 3 seconds.",
+                "A source-evaluation layer drops off-topic statutes and cites only official government sources.",
+            ],
+            technologies: ["Next.js", "FastAPI", "LangGraph", "Supabase", "pgvector", "Gemini"],
+            links: {},
+        },
+        {
+            id: "cadence",
+            title: "Cadence",
+            kind: "AI sales outreach agent",
+            description: "Takes a spoken prompt, finds leads with verified contacts, then emails or calls them and books the meeting.",
+            points: [
+                "Every saved lead carries a verified email or phone before the LLM runs.",
+                "One bulk action emails selected leads through n8n, calls the rest with Retell AI and books meetings on Google Calendar.",
+                "A LangGraph state machine reads intent, updates the CRM and hands stalled threads to a person.",
+            ],
+            technologies: ["Next.js", "FastAPI", "LangGraph", "n8n", "Retell AI", "Deepgram", "Supabase"],
+            links: {},
+        },
+        {
+            id: "invoice",
             title: "Invoice Horizon",
-            description: "Full-stack invoice management system built to help businesses efficiently create, track, and manage invoices. The platform automates overdue invoice detection and email reminders, supports bulk invoice downloads, and delivers a fast, installable PWA experience.",
-            images: ["/assets/Invoice.png"],
-            technologies: ["Full Stack", "Next.js", "PostgreSQL", "NestJS", "GraphQL", "Prisma", "Image Kit"],
-            links: {
-                live: "https://invoice-horizon.vercel.app",
-                github: "https://github.com/Muhammad-Ahmed-Official"
-            }
+            kind: "Client and invoice management",
+            description: "The daily billing tool for a consulting operation: status tracking, single and bulk PDF downloads, and automatic overdue reminders.",
+            points: [
+                "Server-side cron jobs flag past-due invoices and email reminders, cutting manual follow-up by an estimated 70%.",
+                "Installable, offline-ready PWA that loads in under 2 seconds.",
+            ],
+            image: "/assets/Invoice.png",
+            technologies: ["Next.js", "NestJS", "GraphQL", "Prisma"],
+            links: { live: "https://invoice-horizon.vercel.app" },
         },
         {
-            title: "Ai Medical Agent",
-            description: "Reimagining healthcare with AI — AI Medical Assistance, a SaaS platform where patients chat with an AI-powered doctor agent in real time, automatically generating clear, structured medical reports for faster, smarter care.",
-            images: ["/assets/AI Medical Agent.png"],
-            technologies: ["Full Stack", "Next.js", "PostgreSQL", "Node.js", "Clerk", "Gemini Api", "Image Kit"],
-            links: {
-                live: "https://aihealthagent.vercel.app",
-                github: "https://github.com/Muhammad-Ahmed-Official/aihealthagent"
-            }
-        },
-        {
-            title: "Blogging Site",
-            description: "A feature-rich MERN blogging platform for seamless reading, writing, and management with modern design and smooth performance.",
-            images: ["/assets/Blogging Site Mockup.png"],
-            technologies: ["MERN", "React.js", "MongoDB", "Express.js", "Node.js", "React Query", "Cloudinary"],
-            links: {
-                live: "https://blog-spark.vercel.app",
-                github: "https://github.com/Muhammad-Ahmed-Official/BlogSpark.git"
-            }
-        },
-         {
-            title: "Skill Mint",
-            description: "Built SkillMint, an AI-powered interview preparation platform. The platform allows users to take mock quizzes, explore detailed explanations, pin important questions, and receive personalized improvement suggestions.",
-            images: ["/assets/AI Interview.png"],
-            technologies: ["MERN", "Gemini API", "MongoDB", "Express.js", "React.js", "Node.js"],
-            links: {
-                live: "https://skill-mint.vercel.app",
-                github: "https://github.com/Muhammad-Ahmed-Official/Skill_Mint.git"
-            }
-        },
-        
-        {
-            title: "Chat-App",
-            description: "A responsive, interactive chat application built with the MERN stack, featuring real-time messaging via Socket.io and image storage with Cloudinary.",
-            images: ["/assets/Chat App Mobile Mockup.png"],
-            technologies: ["MERN", "Socket.io", "Cloudinary", "MongoDB", "Express.js", "React.js", "Node.js"],
-            links: {
-                live: "https://chat-app-rq4w.onrender.com",
-                github: "https://github.com/Huzaifa-Khan-Official/Chat-App"
-            }
-        },
-        {
-            title: "Meal Hub",
-            description: "A responsive food website providing a seamless experience for customers and admins. Admins manage restaurants, dishes, and real-time orders, while customers can place orders, reserve tables, and track deliveries with live updates and smooth workflow integration.",
-            images: ["/assets/Food.png"],
-            technologies: ["Javascript", "Firebase", "CSS"],
-            links: {
-                live: "https://mealwheels.netlify.app",
-                github: "https://github.com/Muhammad-Ahmed-Official/foodDeliveryWeb-2"
-            }
-        },
-        {
-            title: "Disney Clone",
-            description: "Disney Clone is a web app simulating a Disney-themed movie platform. It offers a responsive, component-based UI with smooth navigation, interactive browsing, and visually consistent styling across devices.",
-            images: ["/assets/Disney.png"],
-            technologies: ["React.js", "Firebase", "Redux Toolkit"],
-            links: {
-                live: "https://disnyclone.netlify.app",
-                github: "https://github.com/Muhammad-Ahmed-Official/DisneyClone"
-            }
-        },
-        {
-            title: "LOOM",
-            description: "Loom is a Zoom-like video conferencing web app with features such as creating and scheduling meetings, personal rooms, screen sharing, and video recording. It offers a seamless meeting experience with a Zoom-style interface.",
-            images: ["/assets/loom.png"],
-            technologies: ["Next.js", "Shadcn", "Streamble", "Clerk"],
-            links: {
-                live: "https://loom-clone-ruby.vercel.app",
-                github: "https://github.com/Muhammad-Ahmed-Official/Loom_Clone.git"
-            }
-        },
-        {
-            title: "AI Cold Emailing",
-            description: "Worked as a Frontend Developer (Contract) on AiCold – a modern AI-powered cold emailing SaaS platform. Contributed to building clean, scalable UIs and collaborated on features like dynamic email templates, real-time campaign insights, and smooth API integration to deliver a high-converting product interface.",
-            images: ["/assets/cold Emailing.png"],
-            technologies: ["React.js", "Tailwind CSS", "React Query"],
-            links: {
-                live: "https://ai-automation-eight.vercel.app",
-                github: "https://github.com/Muhammad-Ahmed-Official/Ai-Automation.git"
-            }
+            id: "droply",
+            title: "Droply",
+            kind: "File manager with direct LAN sharing",
+            description: "Stores files in nested folders and sends them device to device over the local network with live progress.",
+            points: [
+                "WebRTC data channels with Socket.IO signaling and subnet-based device discovery.",
+                "Starred, Trash and Restore on a self-referential Drizzle and Neon Postgres schema.",
+                "ImageKit CDN thumbnails, server-side file validation and bcrypt with JWT auth.",
+            ],
+            technologies: ["Next.js", "PostgreSQL", "Drizzle", "ImageKit", "WebRTC"],
+            links: { live: "https://dropbox-sooty.vercel.app", github: `${github}/dropbox` },
         },
     ],
-    // **************
-    services: [
-        {
-            title: "Website Development",
-            description: "Development of responsive and interactive websites for individuals, businesses, or organizations using HTML5, CSS3, JavaScript, and Bootstrap. Ensures mobile-friendly and optimized performance across all devices.",
-            icon: "Globe"
-        },
-        {
-            title: "Frontend Development",
-            description: "Specialized in building intuitive user interfaces (UIs) and seamless user experiences (UX) with HTML5, CSS3, JavaScript, and React.js. Delivers fast, responsive single-page applications (SPAs).",
-            icon: "Layout"
-        },
-        {
-            title: "Custom Web Applications",
-            description: "Creation of custom web applications using React.js with backend technologies like Node.js and Express.js. Integrates Firebase for real-time data, authentication, and hosting.",
-            icon: "Code"
-        },
-        {
-            title: "Web Hosting and Deployment",
-            description: "Assistance in deploying websites and web applications on platforms like Firebase Hosting, Netlify, or traditional servers. Optimizes performance and ensures secure HTTPS connections.",
-            icon: "Server"
-        },
-        {
-            title: "Maintenance and Updates",
-            description: "Ongoing maintenance services, including security patches, performance optimizations, and feature updates. Provides backups and uptime monitoring.",
-            icon: "Settings"
-        },
-        {
-            title: "Responsive Design Audits",
-            description: "Evaluation of existing websites for responsiveness across devices and browsers. Implementation of improvements using CSS3 media queries and modern design principles.",
-            icon: "TabletSmartphone"
-        },
-        {
-            title: "API Integrations",
-            description: "Integration of third-party APIs (social media, payment gateways, etc.) into web applications using JavaScript and React.js. Ensures secure and efficient data handling.",
-            icon: "Link"
-        },
-        {
-            title: "MERN Stack Development",
-            description: "Full-stack application development using MongoDB, Express.js, React.js, and Node.js. Builds scalable solutions with secure authentication and database management.",
-            icon: "Database"
-        },
-        {
-            title: "Mobile App Development",
-            description: "Development of cross-platform mobile apps using React Native or Flutter. Focuses on responsive UI, real-time data, and smooth API integrations.",
-            icon: "Smartphone"
-        },
-        {
-            title: "E-commerce Solutions",
-            description: "Creation of custom e-commerce platforms with the MERN stack, including secure payments, shopping carts, and order management systems.",
-            icon: "ShoppingCart"
-        }
+    archive: [
+        { title: "AI Medical Agent", stack: "Next.js, PostgreSQL, Gemini", live: "https://aihealthagent.vercel.app", github: `${github}/aihealthagent` },
+        { title: "Skill Mint", stack: "MERN, Gemini", live: "https://skill-mint.vercel.app", github: `${github}/Skill_Mint` },
+        { title: "BlogSpark", stack: "MERN, Cloudinary", live: "https://blog-spark.vercel.app", github: `${github}/BlogSpark` },
+        { title: "AI Cold Emailing", stack: "React, Tailwind CSS", live: "https://ai-automation-eight.vercel.app", github: `${github}/Ai-Automation` },
+        { title: "Loom Clone", stack: "Next.js, Clerk, Stream", live: "https://loom-clone-ruby.vercel.app", github: `${github}/Loom_Clone` },
+        { title: "Meal Hub", stack: "JavaScript, Firebase", live: "https://mealwheels.netlify.app", github: `${github}/foodDeliveryWeb-2` },
+        { title: "Disney Clone", stack: "React, Redux Toolkit, Firebase", live: "https://disnyclone.netlify.app", github: `${github}/DisneyClone` },
     ],
     certificates: [
         {
@@ -259,8 +172,8 @@ export const profileData: IProfile = {
     ],
     contact: {
         email: "ahmedanis4546@gmail.com",
-        phone: "+92-3249208699",
-        address: "Gulsha-e-Iqbal, Karachi, Pakistan",
+        phone: "+92 324 9208699",
+        address: "Karachi, Pakistan",
     },
     year: new Date().getFullYear(),
 };

@@ -1,41 +1,99 @@
 @import "tailwindcss";
-@config "../../tailwind.config.js";
 
-@layer base {
-  :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
-  }
+@custom-variant dark (&:where(.dark, .dark *));
 
-  .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 0 0% 100%;
-  }
+/* Ink and paper with one signal-orange accent. */
+:root {
+  --bg: #f6f4ef;
+  --surface: #ffffff;
+  --ink: #12161f;
+  --muted: #505867;
+  --line: #dcd7cc;
+  --accent: #b83d0a;
+  --on-accent: #ffffff;
+}
 
-  body {
-    background-color: hsl(var(--background));
-    color: hsl(var(--foreground));
-  }
+.dark {
+  --bg: #0d1017;
+  --surface: #151a24;
+  --ink: #ece9e2;
+  --muted: #a0a9b8;
+  --line: #28303f;
+  --accent: #ff7a45;
+  --on-accent: #16100d;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --font-display: var(--font-bricolage), system-ui, sans-serif;
+  --font-sans: var(--font-instrument), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 }
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 4rem;
+  scrollbar-color: var(--line) var(--bg);
 }
 
 body {
-  overflow-x: hidden;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  overflow-x: clip;
 }
 
-body::-webkit-scrollbar-track {
-  background: transparent;
+::selection {
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
-body::-webkit-scrollbar {
-  width: 8px;
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
 }
 
-body::-webkit-scrollbar-thumb {
-  background-color: rgba(14, 165, 233, 0.5);
-  border-radius: 20px;
+@utility wrap {
+  @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
 }
 
+@utility btn {
+  @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-6 font-medium transition duration-200 active:scale-[0.98];
+}
+
+@layer components {
+  .section { @apply border-t border-line pt-8 pb-12 sm:pt-10 sm:pb-16; }
+  .h2 { @apply font-display text-3xl font-semibold tracking-tight text-balance sm:text-5xl; }
+  .btn-solid { @apply btn bg-accent text-on-accent hover:brightness-110; }
+  .btn-line { @apply btn border border-line bg-surface hover:border-ink; }
+  .link { @apply inline-flex min-h-11 items-center gap-2 font-medium underline decoration-transparent decoration-2 underline-offset-4 transition-colors hover:decoration-accent; }
+  .chip { @apply rounded-md border border-line px-2.5 py-1 font-mono text-xs text-muted; }
+  .field { @apply w-full rounded-xl border border-line bg-bg px-4 py-3 text-base aria-[invalid=true]:border-accent; }
+  .node { @apply rounded-xl border border-line bg-bg px-4 py-3 text-sm; }
+}
+
+.transfer {
+  animation: transfer 3.2s ease-in-out infinite;
+  transform-origin: left;
+}
+@keyframes transfer {
+  from { transform: scaleX(0.04); }
+  80%, to { transform: scaleX(1); }
+}
+
+/* One entrance for the hero. */
+.enter { animation: enter 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@keyframes enter {
+  from { opacity: 0; transform: translateY(14px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .enter, .transfer { animation: none; }
+}

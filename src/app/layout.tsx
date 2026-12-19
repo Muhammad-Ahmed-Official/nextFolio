@@ -1,12 +1,17 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { Bricolage_Grotesque, Instrument_Sans, JetBrains_Mono } from "next/font/google";
 import { ThemeProvider } from "@/components/theme-provider";
 
+const display = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-bricolage" });
+const sans = Instrument_Sans({ subsets: ["latin"], variable: "--font-instrument" });
+const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains" });
+
 const APP_NAME = "Muhammad Ahmed";
-const APP_DEFAULT_TITLE = "Muhammad Ahmed | Portfolio";
+const APP_DEFAULT_TITLE = "Muhammad Ahmed | Software Engineer";
 const APP_TITLE_TEMPLATE = "%s - Muhammad Ahmed";
-const APP_DESCRIPTION = "Showcasing Huzaifa Khan's skills, projects, and expertise in web development. Explore top-notch projects and innovative solutions.";
-const APP_KEYWORDS = ["Muhammad Ahmed", "Muhammad Ahmed Portfolio", "Portfolio", "Web Developer", "Full Stack Developer", "Next.js", "React", "JavaScript", "Frontend", "Backend", "Projects", "Software Engineer"];
+const APP_DESCRIPTION = "Muhammad Ahmed is a software engineer in Karachi who builds AI agents with LangGraph and full-stack web apps with Next.js, FastAPI and NestJS.";
+const APP_KEYWORDS = ["Muhammad Ahmed", "Software Engineer", "AI Engineer", "Full Stack Developer", "LangGraph", "RAG", "Next.js", "FastAPI", "NestJS", "Karachi"];
 
 export const metadata: Metadata = {
   applicationName: APP_NAME,
@@ -50,7 +55,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className={`${display.variable} ${sans.variable} ${mono.variable}`} suppressHydrationWarning>
       <body suppressHydrationWarning>
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
           {children}

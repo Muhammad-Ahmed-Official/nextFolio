@@ -1,314 +1,141 @@
-'use client';
+"use client";
 
-import { Mail, MapPin, Phone } from 'lucide-react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { useEffect, useRef, useState } from 'react';
-import { profileData } from '../../../constant';
-import Link from 'next/link';
-import axios from 'axios';
-import { trackEvent } from '@/lib/analytics';
-import { useSectionTracking } from '@/hooks/useSectionTracking';
+import axios from "axios";
+import { useEffect, useState } from "react";
+import { Mail, MapPin, Phone, Send } from "lucide-react";
+import { profileData } from "../../../constant";
+import { trackEvent } from "@/lib/analytics";
+import { useSectionTracking } from "@/hooks/useSectionTracking";
 
-interface FormErrors {
-    name: string;
-    email: string;
-    subject: string;
-    message: string;
-}
+const empty = { name: "", email: "", subject: "", message: "" };
+type Fields = typeof empty;
+
+const validate = (v: Fields): Fields => ({
+  name: v.name.trim() ? "" : "Enter your name",
+  email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email) ? "" : "Enter a valid email address",
+  subject: v.subject.trim() ? "" : "Enter a subject",
+  message: v.message.trim().length >= 10 ? "" : "Write at least 10 characters",
+});
 
 export default function Contact() {
-    const headingRef = useRef<HTMLDivElement>(null);
-    const emailCardRef = useRef<HTMLDivElement>(null);
-    const phoneCardRef = useRef<HTMLDivElement>(null);
-    const locationCardRef = useRef<HTMLDivElement>(null);
-    const formRef = useRef<HTMLDivElement>(null);
-    const sectionRef = useSectionTracking('Contact Section');
+  const sectionRef = useSectionTracking("Contact Section");
+  const [values, setValues] = useState<Fields>(empty);
+  const [errors, setErrors] = useState<Fields>(empty);
+  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "failed">("idle");
+  const { email, phone, address } = profileData.contact;
+  const [clock, setClock] = useState("");
 
-    const [name, setName] = useState<string>("");
-    const [email, setEmail] = useState<string>("");
-    const [message, setMessage] = useState<string>("");
-    const [subject, setSubject] = useState<string>("");
-    const [errors, setErrors] = useState<FormErrors>({
-        name: '',
-        email: '',
-        subject: '',
-        message: ''
-    });
-    const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
-    const [submitSuccess, setSubmitSuccess] = useState<boolean>(false);
+  useEffect(() => {
+    const read = () =>
+      setClock(new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Karachi", hour: "numeric", minute: "2-digit" }).format(new Date()));
+    read();
+    const timer = setInterval(read, 30000);
+    return () => clearInterval(timer);
+  }, []);
 
-    useEffect(() => {
-        gsap.registerPlugin(ScrollTrigger);
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const found = validate(values);
+    setErrors(found);
+    if (Object.values(found).some(Boolean)) return;
 
-        const animations = [
-            gsap.fromTo(
-                headingRef.current,
-                { opacity: 0, y: 50 },
-                {
-                    opacity: 1, y: 0, duration: 1, delay: 0.5,
-                    scrollTrigger: {
-                        trigger: headingRef.current,
-                        start: "top 80%",
-                        toggleActions: "play none none none"
-                    }
-                }
-            ),
-            gsap.fromTo(
-                emailCardRef.current,
-                { opacity: 0, y: 20, scale: 0.8 },
-                {
-                    opacity: 1, y: 0, scale: 1,
-                    duration: 0.8, delay: 0.2,
-                    scrollTrigger: {
-                        trigger: emailCardRef.current,
-                        start: "top 80%",
-                        toggleActions: "play none none none"
-                    }
-                }
-            ),
-            gsap.fromTo(
-                phoneCardRef.current,
-                { opacity: 0, y: 20, scale: 0.8 },
-                {
-                    opacity: 1, y: 0, scale: 1,
-                    duration: 0.8, delay: 0.4,
-                    scrollTrigger: {
-                        trigger: phoneCardRef.current,
-                        start: "top 80%",
-                        toggleActions: "play none none none"
-                    }
-                }
-            ),
-            gsap.fromTo(
-                locationCardRef.current,
-                { opacity: 0, y: 20, scale: 0.8 },
-                {
-                    opacity: 1, y: 0, scale: 1,
-                    duration: 0.8, delay: 0.6,
-                    scrollTrigger: {
-                        trigger: locationCardRef.current,
-                        start: "top 80%",
-                        toggleActions: "play none none none"
-                    }
-                }
-            ),
-            gsap.fromTo(
-                formRef.current,
-                { opacity: 0, y: 30 },
-                {
-                    opacity: 1, y: 0,
-                    duration: 1, delay: 0.8,
-                    scrollTrigger: {
-                        trigger: formRef.current,
-                        start: "top 80%",
-                        toggleActions: "play none none none"
-                    }
-                }
-            )
-        ];
+    setStatus("sending");
+    try {
+      await axios.post("/api/send-mail", values);
+      setStatus("sent");
+      setValues(empty);
+      trackEvent("Contact", "Form Submission", "Success");
+    } catch {
+      setStatus("failed");
+    }
+  };
 
-        return () => {
-            animations.forEach(anim => anim?.scrollTrigger?.kill());
-            ScrollTrigger.getAll().forEach(trigger => trigger.kill());
-        };
-    }, []);
-
-    const validateForm = (): boolean => {
-        let valid = true;
-        const newErrors: FormErrors = {
-            name: '',
-            email: '',
-            subject: '',
-            message: '',
-        };
-
-        if (!name.trim()) {
-            newErrors.name = 'Name is required';
-            valid = false;
-        }
-
-        if (!email.trim()) {
-            newErrors.email = 'Email is required';
-            valid = false;
-        } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-            newErrors.email = 'Please enter a valid email';
-            valid = false;
-        }
-
-        if (!subject.trim()) {
-            newErrors.subject = 'Subject is required';
-            valid = false;
-        }
-
-        if (!message.trim()) {
-            newErrors.message = 'Message is required';
-            valid = false;
-        } else if (message.length < 10) {
-            newErrors.message = 'Message should be at least 10 characters';
-            valid = false;
-        }
-
-        setErrors(newErrors);
-        return valid;
+  // Each field is one line of a letter: the words on the left, the blank on the right.
+  const field = (key: keyof Fields, line: string, placeholder: string, type = "text") => {
+    const props = {
+      id: key,
+      name: key,
+      value: values[key],
+      placeholder,
+      className:
+        "min-h-11 w-full border-b-2 border-line bg-transparent py-1.5 text-base outline-offset-4 transition-colors placeholder:text-muted/70 focus:border-accent aria-[invalid=true]:border-accent",
+      "aria-invalid": Boolean(errors[key]),
+      "aria-describedby": errors[key] ? `${key}-error` : undefined,
+      onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+        setValues((v) => ({ ...v, [key]: e.target.value })),
     };
-
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
-
-        if (!validateForm()) {
-            return;
-        }
-
-        setIsSubmitting(true);
-
-        try {
-            axios.post('/api/send-mail', { name, email, subject, message });
-
-            setSubmitSuccess(true);
-            setName("");
-            setEmail("");
-            setSubject("");
-            setMessage("");
-
-            setTimeout(() => setSubmitSuccess(false), 5000);
-            trackEvent('Contact', 'Form Submission', 'Success');
-        } catch (error) {
-            console.error('Error submitting form:', error);
-        } finally {
-            setIsSubmitting(false);
-        }
-    };
-
     return (
-        <section id="contact" className="py-20 bg-light-200 dark:bg-dark-200" ref={sectionRef}>
-            <div className="container mx-auto px-6">
-                <div
-                    ref={headingRef}
-                    className="text-center mb-16"
-                >
-                    <h2 className="text-3xl md:text-4xl font-bold mb-4">Get in Touch</h2>
-                    <p className="text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
-                        Let's discuss how we can work together to bring your ideas to life
-                    </p>
-                </div>
-
-                <div className="grid lg:grid-cols-3 gap-8 mb-12">
-                    <div
-                        ref={emailCardRef}
-                        className="bg-white dark:bg-dark-100 p-6 rounded-xl shadow-lg text-center hover:bg-primary-100 group dark:hover:bg-primary-800/50 cursor-pointer group"
-                    >
-                        <div className="bg-primary-100 dark:bg-primary-900/20 p-4 rounded-full w-fit mx-auto mb-4  group-hover:bg-primary-500/20 dark:group-hover:bg-primary-100/20">
-                            <Mail className="w-6 h-6 text-primary-600 dark:text-primary-400 " />
-                        </div>
-                        <h3 className="text-lg font-semibold mb-2">Email</h3>
-                        <Link href={`mailto:${profileData.contact.email}`} className="text-gray-600 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400">
-                            {profileData.contact.email}
-                        </Link>
-                    </div>
-
-                    <div
-                        ref={phoneCardRef}
-                        className="bg-white dark:bg-dark-100 p-6 rounded-xl shadow-lg text-center hover:bg-primary-100 group dark:hover:bg-primary-800/50 cursor-pointer group"
-                    >
-                        <div className="bg-primary-100 dark:bg-primary-900/20 p-4 rounded-full w-fit mx-auto mb-4 group-hover:bg-primary-500/20 dark:group-hover:bg-primary-100/20">
-                            <Phone className="w-6 h-6 text-primary-600 dark:text-primary-400" />
-                        </div>
-                        <h3 className="text-lg font-semibold mb-2">Phone</h3>
-                        <Link href={`tel:${profileData.contact.phone}`} className="text-gray-600 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400">
-                            {profileData.contact.phone}
-                        </Link>
-                    </div>
-
-                    <div
-                        ref={locationCardRef}
-                        className="bg-white dark:bg-dark-100 p-6 rounded-xl shadow-lg text-center hover:bg-primary-100 group dark:hover:bg-primary-800/50 cursor-pointer group"
-                    >
-                        <div className="bg-primary-100 dark:bg-primary-900/20 p-4 rounded-full w-fit mx-auto mb-4 group-hover:bg-primary-500/20 dark:group-hover:bg-primary-100/20 ">
-                            <MapPin className="w-6 h-6 text-primary-600 dark:text-primary-400" />
-                        </div>
-                        <h3 className="text-lg font-semibold mb-2">Location</h3>
-                        <p className="text-gray-600 dark:text-gray-300">
-                            {profileData.contact.address}
-                        </p>
-                    </div>
-                </div>
-
-                <div
-                    ref={formRef}
-                    className="max-w-3xl mx-auto bg-white dark:bg-dark-100 rounded-xl shadow-lg p-8"
-                >
-                    {submitSuccess && (
-                        <div className="mb-6 p-4 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded-lg">
-                            Thank you for your message! We'll get back to you soon.
-                        </div>
-                    )}
-
-                    <form onSubmit={handleSubmit} className="space-y-6">
-                        <div className="grid md:grid-cols-2 gap-6">
-                            <div>
-                                <label htmlFor="name" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                                    Name
-                                </label>
-                                <input
-                                    type="text"
-                                    id="name"
-                                    value={name}
-                                    onChange={(e) => setName(e.target.value)}
-                                    className={`w-full px-4 py-2 rounded-lg border ${errors.name ? 'border-red-500' : 'border-gray-300 dark:border-gray-600'} bg-white dark:bg-dark-100 focus:ring-2 focus:ring-primary-500 dark:focus:ring-primary-400 focus:border-transparent`}
-                                />
-                                {errors.name && <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.name}</p>}
-                            </div>
-                            <div>
-                                <label htmlFor="email" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                                    Email
-                                </label>
-                                <input
-                                    type="email"
-                                    id="email"
-                                    value={email}
-                                    onChange={(e) => setEmail(e.target.value)}
-                                    className={`w-full px-4 py-2 rounded-lg border ${errors.email ? 'border-red-500' : 'border-gray-300 dark:border-gray-600'} bg-white dark:bg-dark-100 focus:ring-2 focus:ring-primary-500 dark:focus:ring-primary-400 focus:border-transparent`}
-                                />
-                                {errors.email && <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.email}</p>}
-                            </div>
-                        </div>
-                        <div>
-                            <label htmlFor="subject" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                                Subject
-                            </label>
-                            <input
-                                type="text"
-                                id="subject"
-                                value={subject}
-                                onChange={(e) => setSubject(e.target.value)}
-                                className={`w-full px-4 py-2 rounded-lg border ${errors.subject ? 'border-red-500' : 'border-gray-300 dark:border-gray-600'} bg-white dark:bg-dark-100 focus:ring-2 focus:ring-primary-500 dark:focus:ring-primary-400 focus:border-transparent`}
-                            />
-                            {errors.subject && <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.subject}</p>}
-                        </div>
-                        <div>
-                            <label htmlFor="message" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                                Message
-                            </label>
-                            <textarea
-                                id="message"
-                                rows={6}
-                                value={message}
-                                onChange={(e) => setMessage(e.target.value)}
-                                className={`w-full px-4 py-2 rounded-lg border ${errors.message ? 'border-red-500' : 'border-gray-300 dark:border-gray-600'} bg-white dark:bg-dark-100 focus:ring-2 focus:ring-primary-500 dark:focus:ring-primary-400 focus:border-transparent`}
-                            ></textarea>
-                            {errors.message && <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.message}</p>}
-                        </div>
-                        <button
-                            type="submit"
-                            disabled={isSubmitting}
-                            className={`w-full bg-primary-600 hover:bg-primary-700 text-white font-medium py-3 rounded-lg transition-colors ${isSubmitting ? 'opacity-70 cursor-not-allowed' : 'cursor-pointer'}`}
-                        >
-                            {isSubmitting ? 'Sending...' : 'Send Message'}
-                        </button>
-                    </form>
-                </div>
-            </div>
-        </section>
+      <div className="grid gap-x-6 gap-y-1 sm:grid-cols-[14rem_1fr]">
+        <label htmlFor={key} className="pt-1.5 font-display text-lg font-semibold">{line}</label>
+        <div>
+          {key === "message" ? (
+            <textarea rows={2} {...props} />
+          ) : (
+            <input type={type} autoComplete={key === "subject" ? "off" : key} {...props} />
+          )}
+          {errors[key] && <p id={`${key}-error`} className="mt-1 text-sm text-accent">{errors[key]}</p>}
+        </div>
+      </div>
     );
+  };
+
+  const details = [
+    { icon: Mail, label: "Email", value: email, href: `mailto:${email}` },
+    { icon: Phone, label: "Phone", value: phone, href: `tel:${phone.replace(/\s/g, "")}` },
+    { icon: MapPin, label: "Based in", value: address },
+  ];
+
+  return (
+    <section id="contact" ref={sectionRef} className="section">
+      <div className="wrap">
+        <h2 className="h2">Contact me about your next build</h2>
+
+        <div className="mt-8 grid overflow-hidden rounded-3xl border border-line bg-surface lg:grid-cols-[20rem_1fr]">
+          <div className="flex flex-col justify-between gap-3 bg-accent p-5 sm:gap-5 text-on-accent sm:p-8">
+            <ul className="divide-y divide-on-accent/25">
+              {details.map(({ icon: Icon, label, value, href }) => (
+                <li key={label} className="flex gap-4 py-2.5 first:pt-0">
+                  <Icon className="mt-1 size-5 shrink-0" />
+                  <div className="min-w-0">
+                    <p className="text-sm">{label}</p>
+                    {href ? (
+                      <a href={href} className="flex min-h-11 items-center font-medium break-words underline decoration-transparent underline-offset-4 hover:decoration-current focus-visible:outline-on-accent">
+                        {value}
+                      </a>
+                    ) : (
+                      <p className="font-medium">{value}</p>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <div>
+              <p className="min-h-8 font-display text-2xl sm:min-h-10 sm:text-4xl font-semibold tabular-nums">{clock}</p>
+              <p className="text-sm">My local time in Karachi</p>
+            </div>
+          </div>
+
+          <form onSubmit={handleSubmit} noValidate className="space-y-3 p-5 sm:space-y-4 sm:p-8">
+            <p className="font-display text-2xl font-semibold text-accent">Hi Ahmed,</p>
+            {field("name", "My name is", "Your name")}
+            {field("email", "Reply to me at", "you@company.com", "email")}
+            {field("subject", "I want to talk about", "A project, a role, an idea")}
+            {field("message", "Here are the details", "What are you building?")}
+            <div className="grid gap-x-6 gap-y-3 sm:grid-cols-[14rem_1fr]">
+              <div className="sm:col-start-2">
+                <button type="submit" disabled={status === "sending"} className="btn-solid w-full cursor-pointer disabled:cursor-wait disabled:opacity-60 sm:w-auto">
+                  {status === "sending" ? "Sending message" : "Send message"}
+                  <Send className="size-4" />
+                </button>
+                <p role="status" className="mt-2 text-sm empty:mt-0">
+                  {status === "sent" && "Message sent. I will reply by email."}
+                  {status === "failed" && `The message did not send. Email me at ${email} instead.`}
+                </p>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+  );
 }

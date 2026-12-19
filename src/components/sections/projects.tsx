@@ -1,196 +1,121 @@
-"use client"
+"use client";
 
-import { ExternalLink, Github } from "lucide-react"
-import Image from "next/image"
-import gsap from "gsap"
-import { ScrollTrigger } from "gsap/ScrollTrigger"
-import { useEffect, useRef } from "react"
-import Link from "next/link"
-import { profileData } from "../../../constant"
-import Carousel from "react-multi-carousel"
-import "react-multi-carousel/lib/styles.css"
-import { trackEvent } from "@/lib/analytics"
-import { useSectionTracking } from "@/hooks/useSectionTracking"
+import Image from "next/image";
+import { useEffect, useState } from "react";
+import { useTheme } from "next-themes";
+import { ArrowUpRight, Github } from "lucide-react";
+import { profileData } from "../../../constant";
+import { IProject } from "../../../types";
+import SpotlightCard from "../reactbits/SpotlightCard";
+import { DroplyGraph } from "../pipelines";
+import AgentFilm from "../agent-film";
+import { trackEvent } from "@/lib/analytics";
+import { useSectionTracking } from "@/hooks/useSectionTracking";
+
+const external = { target: "_blank", rel: "noopener noreferrer" };
+
+function Details({ project }: { project: IProject }) {
+  const { live, github } = project.links;
+  return (
+    <div>
+      <h3 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">{project.title}</h3>
+      <p className="mt-1 text-accent">{project.kind}</p>
+      <p className="mt-3 text-base sm:mt-4 sm:text-lg">{project.description}</p>
+      <ul className="mt-4 space-y-3 text-sm text-muted sm:mt-5 sm:text-base">
+        {project.points.map((point) => (
+          <li key={point} className="border-l-2 border-line pl-4">{point}</li>
+        ))}
+      </ul>
+      <ul className="mt-6 flex flex-wrap gap-2" aria-label="Built with">
+        {project.technologies.map((tech) => (
+          <li key={tech} className="chip">{tech}</li>
+        ))}
+      </ul>
+      {(live || github) && (
+        <div className="mt-4 flex flex-wrap gap-6">
+          {live && (
+            <a href={live} {...external} className="link" onClick={() => trackEvent("Project Link", "Click - Live Demo", project.title)}>
+              Open {project.title} <ArrowUpRight className="size-4" />
+            </a>
+          )}
+          {github && (
+            <a href={github} {...external} className="link" onClick={() => trackEvent("Project Link", "Click - GitHub", project.title)}>
+              <Github className="size-4" /> Read the code
+            </a>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Visual({ project }: { project: IProject }) {
+  if (project.image) {
+    return (
+      <Image
+        src={project.image}
+        alt={`${project.title} interface`}
+        width={900}
+        height={650}
+        sizes="(min-width: 1024px) 34rem, 100vw"
+        className="h-auto w-full rounded-2xl"
+      />
+    );
+  }
+  if (project.id === "droply") return <DroplyGraph />;
+  return (
+    <div className="mx-auto w-full max-w-[17rem] sm:max-w-[21rem]">
+      <AgentFilm agent={project.id === "cadence" ? "cadence" : "counsel"} />
+    </div>
+  );
+}
 
 export default function Projects() {
-  const headingRef = useRef(null)
-  const cardsRef = useRef<(HTMLDivElement | null)[]>([])
-  const sectionRef = useSectionTracking('Project Section');
-
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      gsap.registerPlugin(ScrollTrigger)
-    }
-
-    const currentCards = [...cardsRef.current]
-
-    gsap.fromTo(
-      headingRef.current,
-      { opacity: 0, y: 50 },
-      {
-        opacity: 1,
-        y: 0,
-        duration: 1,
-        delay: 0.5,
-        scrollTrigger: {
-          trigger: headingRef.current,
-          start: "top 80%",
-          toggleActions: "play none none none",
-        },
-      },
-    )
-
-    currentCards.forEach((card) => {
-      if (!card) return
-
-      gsap.fromTo(
-        card,
-        {
-          opacity: 0,
-          y: 20,
-          scale: 0.8,
-        },
-        {
-          opacity: 1,
-          y: 0,
-          scale: 1,
-          duration: 0.8,
-          delay: 0.2,
-          scrollTrigger: {
-            trigger: card,
-            start: "top 80%",
-            toggleActions: "play none none none",
-          },
-          onComplete: () => {
-            card.addEventListener("mouseenter", () => {
-              gsap.to(card, { y: -4, duration: 0.3, ease: "power2.out" })
-            })
-
-            card.addEventListener("mouseleave", () => {
-              gsap.to(card, { y: 0, duration: 0.3, ease: "power2.out" })
-            })
-          },
-        },
-      )
-    })
-
-    return () => {
-      ScrollTrigger.getAll().forEach((trigger) => trigger.kill())
-      gsap.killTweensOf(currentCards)
-    }
-  }, [])
-
-  const carouselSettings = {
-    responsive: {
-      all: {
-        breakpoint: { max: 4000, min: 0 },
-        items: 1,
-      },
-    },
-    infinite: true,
-    autoPlay: true,
-    autoPlaySpeed: 3000,
-    keyBoardControl: true,
-    customTransition: "transform 800ms ease-in-out",
-    transitionDuration: 800,
-    containerClass: "carousel-container",
-    removeArrowOnDeviceType: ["desktop", "tablet", "mobile"],
-    dotListClass: "custom-dot-list-style",
-    showDots: false,
-    arrows: false,
-  }
-
-  const handleProjectClick = (projectName: string) => {
-    trackEvent('Projects', 'Project Click', projectName);
-  };
-
-  const handleProjectLinkClick = (projectTitle: string, type: 'GitHub' | 'Live Demo') => {
-    trackEvent('Project Link', `Click - ${type}`, projectTitle);
-  };
+  const sectionRef = useSectionTracking("Project Section");
+  const { resolvedTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  // The theme is unknown on the server, so start from light to keep hydration stable.
+  const theme = mounted && resolvedTheme === "dark" ? "dark" : "light";
 
   return (
-    <section id="projects" className="py-20 bg-light-300 dark:bg-dark-100" ref={sectionRef}>
-      <div className="container mx-auto px-6">
-        <div ref={headingRef} className="text-center mb-16">
-          <h2 className="text-3xl md:text-4xl font-bold mb-4">Featured Projects</h2>
-          <p className="text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
-            A selection of my recent work and personal projects
-          </p>
-        </div>
-
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {profileData.projects.map((project, index) => (
-            <div
-              key={index}
-              ref={(i) => {
-                cardsRef.current[index] = i
-              }}
-              className="bg-white dark:bg-dark-200 rounded-xl overflow-hidden shadow-lg hover:shadow-xl transition-shadow cursor-pointer dark:hover:bg-primary-800/50 hover:-translate-y-1 hover:bg-primary-100 group"
-              onClick={() => handleProjectClick(project.title)}
+    <section id="work" ref={sectionRef} className="section">
+      <div className="wrap">
+        <h2 className="h2 max-w-2xl">Projects with the engineering behind them</h2>
+        <div className="mt-8 space-y-4 sm:mt-12 sm:space-y-6">
+          {profileData.projects.map((project, i) => (
+            <SpotlightCard
+              key={project.id}
+              theme={theme}
+              spotlightColor="#ff7a45"
+              spotlightSize={420}
+              className="!p-5 sm:!p-10"
+              style={{ "--spotlight-card-surface": "var(--surface)", "--spotlight-card-border": "var(--line)" } as React.CSSProperties}
             >
-              <div className="relative h-48 overflow-hidden">
-                {project.images.length > 1 ? (
-                  <Carousel {...carouselSettings}>
-                    {project.images.map((image, imgIndex) => (
-                      <div key={imgIndex} className="relative h-48 w-full">
-                        <Image
-                          src={image || "/placeholder.svg"}
-                          alt={`${project.title} - image ${imgIndex + 1}`}
-                          fill
-                          className="object-cover"
-                        />
-                      </div>
-                    ))}
-                  </Carousel>
-                ) : (
-                  <Image
-                    src={project.images[0] || "/placeholder.svg"}
-                    alt={project.title}
-                    fill
-                    className="object-cover"
-                  />
-                )}
-              </div>
-              <div className="p-6">
-                <h3 className="text-xl font-semibold mb-2">{project.title}</h3>
-                <p className="text-gray-600 dark:text-gray-300 mb-4">{project.description}</p>
-                <div className="flex flex-wrap gap-2 mb-4">
-                  {project.technologies.map((tag, tagIndex) => (
-                    <span
-                      key={tagIndex}
-                      className="px-3 py-1 bg-primary-100 dark:bg-primary-900/20 text-primary-600 dark:text-primary-400 rounded-full text-sm group-hover:bg-primary-500/20 dark:group-hover:bg-primary-100/20 dark:group-hover:text-gray-300"
-                    >
-                      {tag}
-                    </span>
-                  ))}
+              <article className="grid items-center gap-6 sm:gap-10 lg:grid-cols-2 lg:gap-14">
+                <Details project={project} />
+                <div className={i % 2 ? "lg:order-first" : ""}>
+                  <Visual project={project} />
                 </div>
-                <div className="flex gap-4">
-                  <Link
-                    href={`${project.links.github}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-2 text-gray-600 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400"
-                    onClick={() => handleProjectLinkClick(project.title, 'GitHub')}
-                  >
-                    <Github className="w-5 h-5" />
-                    Code
-                  </Link>
-                  <Link
-                    href={`${project.links.live}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-2 text-gray-600 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400"
-                    onClick={() => handleProjectLinkClick(project.title, 'Live Demo')}
-                  >
-                    <ExternalLink className="w-5 h-5" />
-                    Demo
-                  </Link>
-                </div>
-              </div>
-            </div>
+              </article>
+            </SpotlightCard>
           ))}
         </div>
+
+        <h3 className="mt-12 font-display sm:mt-20 text-2xl font-semibold">Earlier projects</h3>
+        <ul className="mt-6 divide-y divide-line border-y border-line">
+          {profileData.archive.map((item) => (
+            <li key={item.title} className="grid grid-cols-[1fr_auto] items-center gap-x-6 py-3 sm:grid-cols-[11rem_1fr_auto]">
+              <span className="font-medium">{item.title}</span>
+              <span className="row-start-2 text-muted sm:row-start-auto">{item.stack}</span>
+              <span className="col-start-2 row-span-2 row-start-1 flex gap-5 sm:col-start-3 sm:row-span-1">
+                <a href={item.live} {...external} className="link" aria-label={`Open ${item.title}`}>Open <ArrowUpRight className="size-4" /></a>
+                <a href={item.github} {...external} className="link" aria-label={`${item.title} code on GitHub`}>Code</a>
+              </span>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
-  )
+  );
 }
